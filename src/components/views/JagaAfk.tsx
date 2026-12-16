@@ -1,83 +1,62 @@
-import { Bell, ShieldCheck, Zap } from "lucide-react";
-import type { ReactNode } from "react";
 import type { Settings } from "@/lib/settings";
-import { Card, PageHeader, cn } from "../ui";
+import { PageHeader, Panel, cn, inputCls } from "../ui";
 import { SettingRow } from "./SettingRow";
 
 type Props = { s: Settings; set: <K extends keyof Settings>(k: K, v: Settings[K]) => void };
 
-function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <Card className="p-5">
-      <div className="mb-1 flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">{icon}</span>
-        <h2 className="font-semibold text-slate-900">{title}</h2>
-      </div>
-      <div className="divide-y divide-slate-100">{children}</div>
-    </Card>
-  );
-}
-
-const select = "rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-emerald-300";
-
 export function JagaAfk({ s, set }: Props) {
   return (
-    <div>
-      <PageHeader title="Jaga AFK" desc="Atur supaya akun tetap di dalam game 24 jam tanpa kena kick." />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Section icon={<ShieldCheck size={16} />} title="Anti-AFK & Rejoin">
-          <SettingRow title="Anti-AFK" desc="Kirim gerakan kecil sebelum kick 20 menit Roblox." checked={s.antiAfk} onChange={(v) => set("antiAfk", v)} />
-          <SettingRow title="Metode" desc="Gerakan yang dikirim ke setiap jendela.">
-            <div className="flex rounded-lg border border-slate-200 p-0.5">
-              {(["lompat", "gerak", "klik"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => set("afkMethod", m)}
-                  className={cn("rounded-md px-3 py-1 text-xs font-medium capitalize", s.afkMethod === m ? "bg-emerald-500 text-white" : "text-slate-500")}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
-          </SettingRow>
-          <SettingRow title="Interval" desc="Seberapa sering gerakan dikirim.">
-            <select className={select} value={s.afkInterval} onChange={(e) => set("afkInterval", Number(e.target.value))}>
-              {[5, 10, 15, 18].map((m) => <option key={m} value={m}>{m} menit</option>)}
+    <div className="max-w-4xl space-y-4">
+      <PageHeader title="Jaga AFK" desc="Roblox mengeluarkan pemain yang diam ±20 menit. Atur cara RoMulti menjaga sesi tetap hidup." />
+
+      <Panel title="Anti-AFK & rejoin">
+        <SettingRow title="Anti-AFK" desc="Kirim input kecil ke tiap jendela sebelum batas idle." checked={s.antiAfk} onChange={(v) => set("antiAfk", v)} />
+        <SettingRow title="Metode input" desc="Gerakan yang dikirim.">
+          <div className="flex overflow-hidden rounded-[5px] border border-zinc-300">
+            {(["lompat", "gerak", "klik"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => set("afkMethod", m)}
+                className={cn("h-7 border-r border-zinc-300 px-3 text-[12px] last:border-0", s.afkMethod === m ? "bg-zinc-900 text-white" : "bg-white text-zinc-600 hover:bg-zinc-50")}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+        </SettingRow>
+        <SettingRow title="Interval" desc="Jarak antar input. Harus di bawah 20 menit.">
+          <select className={cn(inputCls, "font-mono")} value={s.afkInterval} onChange={(e) => set("afkInterval", Number(e.target.value))}>
+            {[5, 10, 15, 18].map((m) => <option key={m} value={m}>{m} mnt</option>)}
+          </select>
+        </SettingRow>
+        <SettingRow title="Auto rejoin" desc="Masuk ulang otomatis saat terputus atau crash." checked={s.autoRejoin} onChange={(v) => set("autoRejoin", v)} />
+        <SettingRow title="Restart berkala" desc="Tutup & buka ulang client agar memori tidak menumpuk." checked={s.periodicRestart} onChange={(v) => set("periodicRestart", v)}>
+          {s.periodicRestart && (
+            <select className={cn(inputCls, "font-mono")} value={s.restartHours} onChange={(e) => set("restartHours", Number(e.target.value))}>
+              {[2, 4, 6, 12].map((h) => <option key={h} value={h}>tiap {h} jam</option>)}
             </select>
-          </SettingRow>
-          <SettingRow title="Auto Rejoin" desc="Masuk ulang otomatis kalau terputus atau crash." checked={s.autoRejoin} onChange={(v) => set("autoRejoin", v)} />
-          <SettingRow title="Restart berkala" desc="Tutup & buka ulang client supaya tidak berat." checked={s.periodicRestart} onChange={(v) => set("periodicRestart", v)}>
-            {s.periodicRestart && (
-              <select className={select} value={s.restartHours} onChange={(e) => set("restartHours", Number(e.target.value))}>
-                {[2, 4, 6, 12].map((h) => <option key={h} value={h}>tiap {h} jam</option>)}
-              </select>
-            )}
-          </SettingRow>
-        </Section>
-
-        <Section icon={<Zap size={16} />} title="Mode Hemat">
-          <SettingRow title={`Batas FPS: ${s.fpsCap}`} desc="FPS rendah = CPU & GPU lebih adem.">
-            <input type="range" min={5} max={60} step={5} value={s.fpsCap} onChange={(e) => set("fpsCap", Number(e.target.value))} className="w-36 accent-emerald-500" />
-          </SettingRow>
-          <SettingRow title="Grafik minimum" desc="Paksa kualitas grafik paling rendah." checked={s.lowGraphics} onChange={(v) => set("lowGraphics", v)} />
-          <SettingRow title="Bisukan suara" desc="Matikan audio semua client." checked={s.muteAudio} onChange={(v) => set("muteAudio", v)} />
-          <SettingRow title="Mode Tidur" desc="Kecilkan semua jendela & turunkan prioritas proses." checked={s.sleepMode} onChange={(v) => set("sleepMode", v)} />
-        </Section>
-
-        <Section icon={<Bell size={16} />} title="Notifikasi">
-          <SettingRow title="Kirim ke Discord" desc="Kabari kalau ada akun terputus atau crash." checked={s.discord} onChange={(v) => set("discord", v)} />
-          {s.discord && (
-            <div className="py-4">
-              <input
-                value={s.webhook}
-                onChange={(e) => set("webhook", e.target.value)}
-                placeholder="https://discord.com/api/webhooks/…"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
-              />
-            </div>
           )}
-        </Section>
-      </div>
+        </SettingRow>
+      </Panel>
+
+      <Panel title="Hemat sumber daya">
+        <SettingRow title="Batas FPS" desc="FPS rendah = CPU/GPU lebih dingin.">
+          <input type="range" min={5} max={60} step={5} value={s.fpsCap} onChange={(e) => set("fpsCap", Number(e.target.value))} className="w-32 accent-brand" />
+          <span className="w-10 text-right font-mono text-[12px] text-zinc-700">{s.fpsCap}</span>
+        </SettingRow>
+        <SettingRow title="Grafik minimum" desc="Paksa kualitas grafik level 1." checked={s.lowGraphics} onChange={(v) => set("lowGraphics", v)} />
+        <SettingRow title="Bisukan audio" desc="Matikan suara semua client." checked={s.muteAudio} onChange={(v) => set("muteAudio", v)} />
+        <SettingRow title="Mode tidur" desc="Kecilkan semua jendela & turunkan prioritas proses." checked={s.sleepMode} onChange={(v) => set("sleepMode", v)} />
+      </Panel>
+
+      <Panel title="Notifikasi">
+        <SettingRow title="Discord webhook" desc="Kirim pesan saat akun terputus atau crash." checked={s.discord} onChange={(v) => set("discord", v)} />
+        {s.discord && (
+          <div className="px-3 pb-3">
+            <input value={s.webhook} onChange={(e) => set("webhook", e.target.value)} placeholder="https://discord.com/api/webhooks/…" className={cn(inputCls, "w-full font-mono")} />
+          </div>
+        )}
+      </Panel>
     </div>
   );
 }

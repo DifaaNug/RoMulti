@@ -1,51 +1,34 @@
-import { Moon, MousePointerClick, Search, ShieldCheck, UserPlus } from "lucide-react";
-import type { ReactNode } from "react";
-import { Button, cn } from "./ui";
+import { Plus, Search } from "lucide-react";
+import type { View } from "@/lib/data";
+import { Button, Kbd, Toggle } from "./ui";
+import { menu } from "./Sidebar";
 
-type Props = {
-  antiAfk: boolean;
-  autoClick: boolean;
-  sleepMode: boolean;
-  setAntiAfk: (v: boolean) => void;
-  setAutoClick: (v: boolean) => void;
-  setSleepMode: (v: boolean) => void;
-  onAddAccount: () => void;
-};
+type Flag = { label: string; on: boolean; set: (v: boolean) => void };
 
-function Chip({ on, onClick, icon, label }: { on: boolean; onClick: () => void; icon: ReactNode; label: string }) {
+export function Topbar({ view, flags, onAddAccount }: { view: View; flags: Flag[]; onAddAccount: () => void }) {
   return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition",
-        on ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50",
-      )}
-    >
-      {icon}
-      {label}
-      <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-emerald-500" : "bg-slate-300")} />
-    </button>
-  );
-}
-
-export function Topbar(p: Props) {
-  return (
-    <header className="flex items-center gap-3 border-b border-slate-200 bg-white/80 px-8 py-3 backdrop-blur">
-      <div className="relative max-w-md flex-1">
-        <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
-        <input
-          placeholder="Tempel link game Roblox atau cari akun…"
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-        />
+    <header className="flex h-11 shrink-0 items-center gap-4 border-b border-zinc-200 px-5">
+      <div className="flex shrink-0 items-center gap-1.5 text-[12px]">
+        <span className="text-zinc-400">romulti</span>
+        <span className="text-zinc-300">/</span>
+        <span className="font-medium text-zinc-900">{menu.find((m) => m.id === view)?.label}</span>
       </div>
-      <div className="ml-auto flex items-center gap-2">
-        <Chip on={p.antiAfk} onClick={() => p.setAntiAfk(!p.antiAfk)} icon={<ShieldCheck size={14} />} label="Anti-AFK" />
-        <Chip on={p.autoClick} onClick={() => p.setAutoClick(!p.autoClick)} icon={<MousePointerClick size={14} />} label="Auto Klik" />
-        <Chip on={p.sleepMode} onClick={() => p.setSleepMode(!p.sleepMode)} icon={<Moon size={14} />} label="Mode Tidur" />
-        <Button onClick={p.onAddAccount} className="ml-2">
-          <UserPlus size={16} /> Akun
-        </Button>
+      <label className="ml-2 flex h-7 min-w-0 max-w-72 flex-1 items-center gap-2 rounded-[5px] border border-zinc-200 bg-zinc-50 px-2 text-zinc-400 focus-within:border-zinc-900 focus-within:bg-white">
+        <Search size={13} />
+        <input id="global-search" placeholder="Tempel link game / cari akun" className="flex-1 bg-transparent text-[12px] text-zinc-900 outline-none placeholder:text-zinc-400" />
+        <span className="hidden lg:inline"><Kbd>Ctrl K</Kbd></span>
+      </label>
+      <div className="ml-auto flex items-center divide-x divide-zinc-200">
+        {flags.map((f) => (
+          <label key={f.label} className="flex cursor-pointer items-center gap-2 px-3 text-[12px] whitespace-nowrap text-zinc-600">
+            {f.label}
+            <Toggle checked={f.on} onChange={f.set} />
+          </label>
+        ))}
       </div>
+      <Button variant="primary" onClick={onAddAccount}>
+        <Plus size={13} /> Akun
+      </Button>
     </header>
   );
 }

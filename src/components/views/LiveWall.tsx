@@ -1,12 +1,13 @@
-import { LayoutGrid, Maximize2, Play, RotateCw, Square } from "lucide-react";
+import { Maximize2, RotateCw, Square } from "lucide-react";
 import { useState } from "react";
 import type { Account, Game } from "@/lib/data";
-import { Avatar, Button, Card, PageHeader, StatusBadge, cn } from "../ui";
+import { statusLabel } from "@/lib/data";
+import { Button, PageHeader, StatusText, cn } from "../ui";
 
 const layouts = [
-  { label: "2 × 2", cols: "md:grid-cols-2" },
-  { label: "3 × 3", cols: "md:grid-cols-3" },
-  { label: "4 × 4", cols: "md:grid-cols-4" },
+  { label: "2", cols: "grid-cols-2" },
+  { label: "3", cols: "grid-cols-3" },
+  { label: "4", cols: "grid-cols-4" },
 ];
 
 type Props = { accounts: Account[]; game: Game; launch: (id: number) => void; stop: (id: number) => void; goHome: () => void };
@@ -19,78 +20,59 @@ export function LiveWall({ accounts, game, launch, stop, goHome }: Props) {
     <div>
       <PageHeader
         title="Layar Live"
-        desc="Pantau semua akun sekaligus. Klik layar untuk mengontrol akun tersebut."
+        desc={`${live.length} jendela aktif · klik layar untuk mengambil kontrol`}
         action={
-          <div className="flex rounded-xl border border-slate-200 bg-white p-1">
-            {layouts.map((l, i) => (
-              <button
-                key={l.label}
-                onClick={() => setLayout(i)}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-medium transition",
-                  layout === i ? "bg-emerald-500 text-white" : "text-slate-500 hover:bg-slate-50",
-                )}
-              >
-                {l.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 text-[12px] text-zinc-500">
+            kolom
+            <div className="flex overflow-hidden rounded-[5px] border border-zinc-300">
+              {layouts.map((l, i) => (
+                <button
+                  key={l.label}
+                  onClick={() => setLayout(i)}
+                  className={cn("h-7 w-8 border-r border-zinc-300 font-mono text-[12px] last:border-0", layout === i ? "bg-zinc-900 text-white" : "bg-white text-zinc-600 hover:bg-zinc-50")}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
           </div>
         }
       />
 
       {live.length === 0 ? (
-        <Card className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500">
-            <LayoutGrid size={26} />
-          </div>
-          <p className="font-semibold text-slate-900">Belum ada akun yang berjalan</p>
-          <p className="mt-1 mb-5 text-sm text-slate-500">Mulai akun dari Beranda, layarnya akan muncul di sini.</p>
-          <Button onClick={goHome}>
-            <Play size={16} /> Ke Beranda
-          </Button>
-        </Card>
+        <div className="stripes flex flex-col items-center justify-center rounded-[6px] border border-dashed border-zinc-300 py-24 text-center">
+          <p className="font-medium text-zinc-900">Tidak ada jendela aktif</p>
+          <p className="mt-1 mb-4 text-zinc-500">Jalankan akun dari halaman Sesi.</p>
+          <Button onClick={goHome}>Ke Sesi</Button>
+        </div>
       ) : (
-        <div className={cn("grid grid-cols-1 gap-4", layouts[layout].cols)}>
-          {live.map((a) => (
-            <Card key={a.id} className="group overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
-                <Avatar account={a} size="sm" />
-                <span className="flex-1 truncate text-sm font-medium text-slate-800">@{a.username}</span>
-                <span className="text-xs text-slate-400">{a.ramMb} MB</span>
+        <div className={cn("grid gap-3", layouts[layout].cols)}>
+          {live.map((a, i) => (
+            <div key={a.id} className="group overflow-hidden rounded-[6px] border border-zinc-200 bg-white hover:border-zinc-400">
+              <div className="flex h-7 items-center gap-2 border-b border-zinc-200 px-2">
+                <span className="font-mono text-[10px] text-zinc-400">#{i + 1}</span>
+                <span className="truncate text-[12px] font-medium text-zinc-800">@{a.username}</span>
+                <span className="ml-auto font-mono text-[10px] text-zinc-400">{a.ramMb} MB</span>
               </div>
-              <div className={cn("relative aspect-video bg-gradient-to-br", game.gradient)}>
-                <div className="absolute inset-0 flex items-center justify-center bg-white/10">
-                  {a.status === "ingame" ? (
-                    <span className="rounded-full bg-black/30 px-3 py-1 text-xs font-medium text-white backdrop-blur">
-                      {game.name}
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-700">
-                      {a.status === "launching" ? "Membuka Roblox…" : "Koneksi terputus, menyambung ulang…"}
-                    </span>
-                  )}
+              <div className="stripes relative aspect-video">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+                  <span className="font-mono text-[11px] text-zinc-500">{a.status === "ingame" ? game.name : `${statusLabel[a.status]}…`}</span>
+                  {a.status === "ingame" && <span className="font-mono text-[10px] text-zinc-400">1280×720 · 15 fps</span>}
                 </div>
-                <div className="absolute top-2 left-2">
-                  <StatusBadge status={a.status} />
-                </div>
-                <div className="absolute right-2 bottom-2 flex gap-1 opacity-0 transition group-hover:opacity-100">
+                <div className="absolute bottom-1.5 left-2"><StatusText status={a.status} /></div>
+                <div className="absolute top-1.5 right-1.5 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                   {[
                     { icon: Maximize2, label: "Fokus", fn: () => {} },
                     { icon: RotateCw, label: "Rejoin", fn: () => launch(a.id) },
                     { icon: Square, label: "Stop", fn: () => stop(a.id) },
                   ].map(({ icon: Icon, label, fn }) => (
-                    <button
-                      key={label}
-                      onClick={fn}
-                      aria-label={label}
-                      className="rounded-lg bg-white/90 p-2 text-slate-700 shadow-sm hover:bg-white"
-                    >
-                      <Icon size={14} />
+                    <button key={label} onClick={fn} title={label} className="rounded-[4px] border border-zinc-200 bg-white p-1 text-zinc-600 hover:text-zinc-900">
+                      <Icon size={12} />
                     </button>
                   ))}
                 </div>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}

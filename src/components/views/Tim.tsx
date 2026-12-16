@@ -1,58 +1,49 @@
 import { Play, Plus, Trash2 } from "lucide-react";
 import type { Account, Team } from "@/lib/data";
 import { games } from "@/lib/data";
-import { Avatar, Button, Card, PageHeader, cn } from "../ui";
+import { Button, Initials, PageHeader, Panel } from "../ui";
 
-type Props = {
-  teams: Team[];
-  accounts: Account[];
-  selected: number[];
-  onCreate: () => void;
-  onDelete: (id: number) => void;
-  onOpen: (t: Team) => void;
-};
+type Props = { teams: Team[]; accounts: Account[]; selected: number[]; onCreate: () => void; onDelete: (id: number) => void; onOpen: (t: Team) => void };
 
 export function Tim({ teams, accounts, selected, onCreate, onDelete, onOpen }: Props) {
   return (
     <div>
       <PageHeader
-        title="Tim Akun"
-        desc="Kelompokkan akun + game tujuan, lalu buka semuanya dengan satu klik."
+        title="Tim"
+        desc="Simpan kombinasi akun + game, buka semuanya sekali klik."
         action={
-          <Button onClick={onCreate} disabled={selected.length === 0} title="Centang akun di Beranda dulu">
-            <Plus size={16} /> Buat dari {selected.length} akun terpilih
+          <Button onClick={onCreate} disabled={selected.length === 0} title="Pilih akun di halaman Sesi dulu">
+            <Plus size={13} /> Simpan {selected.length} akun terpilih
           </Button>
         }
       />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {teams.map((t) => {
-          const game = games.find((g) => g.id === t.gameId)!;
-          const members = accounts.filter((a) => t.accountIds.includes(a.id));
-          return (
-            <Card key={t.id} className="overflow-hidden">
-              <div className={cn("h-20 bg-gradient-to-br", game.gradient)} />
-              <div className="p-5">
-                <div className="-mt-12 mb-3 flex -space-x-2">
-                  {members.map((m) => <Avatar key={m.id} account={m} />)}
+      <Panel title={`${teams.length} tim`}>
+        <ul>
+          {teams.map((t) => {
+            const game = games.find((g) => g.id === t.gameId)!;
+            const members = accounts.filter((a) => t.accountIds.includes(a.id));
+            return (
+              <li key={t.id} className="group flex h-12 items-center gap-4 border-b border-zinc-100 px-3 last:border-0 hover:bg-zinc-50">
+                <div className="w-48">
+                  <p className="font-medium text-zinc-900">{t.name}</p>
+                  <p className="font-mono text-[10px] text-zinc-400">{members.length} akun</p>
                 </div>
-                <p className="font-semibold text-slate-900">{t.name}</p>
-                <p className="text-sm text-slate-500">{game.name} · {members.length} akun</p>
-                <div className="mt-4 flex gap-2">
-                  <Button className="flex-1" onClick={() => onOpen(t)}>
-                    <Play size={14} /> Buka Tim
-                  </Button>
-                  <Button variant="ghost" className="px-2.5" aria-label="Hapus tim" onClick={() => onDelete(t.id)}>
-                    <Trash2 size={16} />
-                  </Button>
+                <span className="w-48 truncate text-zinc-600">{game.name}</span>
+                <div className="flex flex-1 -space-x-1">
+                  {members.map((m) => <Initials key={m.id} name={m.display} className="ring-2 ring-white" />)}
                 </div>
-              </div>
-            </Card>
-          );
-        })}
-        {teams.length === 0 && (
-          <Card className="col-span-full py-16 text-center text-sm text-slate-400">Belum ada tim.</Card>
-        )}
-      </div>
+                <button onClick={() => onDelete(t.id)} title="Hapus" className="rounded-[4px] p-1 text-zinc-400 opacity-0 group-hover:opacity-100 hover:bg-brand-soft hover:text-brand">
+                  <Trash2 size={13} />
+                </button>
+                <Button variant="primary" onClick={() => onOpen(t)}>
+                  <Play size={11} fill="currentColor" /> Buka
+                </Button>
+              </li>
+            );
+          })}
+          {teams.length === 0 && <li className="py-10 text-center text-zinc-400">Belum ada tim.</li>}
+        </ul>
+      </Panel>
     </div>
   );
 }

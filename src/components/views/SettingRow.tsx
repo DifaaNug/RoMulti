@@ -9,13 +9,15 @@ export function SettingRow({ title, desc, checked, onChange, children }: {
   children?: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-4 py-4">
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-slate-900">{title}</p>
-        <p className="text-xs text-slate-500">{desc}</p>
+    <div className="grid grid-cols-[1fr_auto] items-center gap-6 border-b border-zinc-100 px-3 py-3 last:border-0">
+      <div>
+        <p className="font-medium text-zinc-900">{title}</p>
+        <p className="text-[12px] text-zinc-500">{desc}</p>
       </div>
-      {children}
-      {onChange && <Toggle checked={!!checked} onChange={onChange} />}
+      <div className="flex items-center gap-3">
+        {children}
+        {onChange && <Toggle checked={!!checked} onChange={onChange} />}
+      </div>
     </div>
   );
 }

@@ -1,31 +1,33 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import type { Account, Status } from "@/lib/data";
+import type { Status } from "@/lib/data";
 import { statusLabel } from "@/lib/data";
 
 export const cn = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-2xl border border-slate-200 bg-white shadow-sm", className)}>{children}</div>;
-}
-
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const variants: Record<Variant, string> = {
-  primary: "bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm shadow-emerald-500/20",
-  secondary: "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50",
-  ghost: "text-slate-500 hover:bg-slate-100 hover:text-slate-700",
-  danger: "bg-rose-50 text-rose-600 hover:bg-rose-100",
+  primary: "bg-brand text-white hover:bg-brand-dark border border-brand-dark/20",
+  secondary: "bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50 hover:border-zinc-400",
+  ghost: "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900",
+  danger: "bg-white text-brand border border-zinc-300 hover:border-brand hover:bg-brand-soft",
 };
 
-export function Button({ variant = "primary", className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+export function Button({ variant = "secondary", className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-7 items-center justify-center gap-1.5 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40",
         variants[variant],
         className,
       )}
       {...props}
     />
+  );
+}
+
+export function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="rounded-[3px] border border-zinc-200 bg-zinc-50 px-1 font-mono text-[10px] leading-4 text-zinc-500">{children}</kbd>
   );
 }
 
@@ -35,56 +37,62 @@ export function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: 
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={cn("relative h-6 w-11 shrink-0 rounded-full transition", checked ? "bg-emerald-500" : "bg-slate-200")}
+      className={cn("relative h-4 w-7 shrink-0 rounded-full transition-colors", checked ? "bg-brand" : "bg-zinc-300")}
     >
-      <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition", checked && "translate-x-5")} />
+      <span className={cn("absolute top-0.5 left-0.5 h-3 w-3 rounded-full bg-white transition-transform", checked && "translate-x-3")} />
     </button>
   );
 }
 
-const statusStyle: Record<Status, string> = {
-  idle: "bg-slate-100 text-slate-500",
-  launching: "bg-amber-50 text-amber-600",
-  ingame: "bg-emerald-50 text-emerald-600",
-  disconnected: "bg-rose-50 text-rose-600",
-};
-const dotStyle: Record<Status, string> = {
-  idle: "bg-slate-300",
-  launching: "bg-amber-400 animate-pulse",
+const dot: Record<Status, string> = {
+  idle: "bg-zinc-300",
+  launching: "bg-amber-500 animate-pulse",
   ingame: "bg-emerald-500",
-  disconnected: "bg-rose-500 animate-pulse",
+  disconnected: "bg-brand animate-pulse",
 };
 
-export function StatusDot({ status }: { status: Status }) {
-  return <span className={cn("inline-block h-2 w-2 rounded-full", dotStyle[status])} />;
-}
-
-export function StatusBadge({ status }: { status: Status }) {
+export function StatusText({ status }: { status: Status }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium", statusStyle[status])}>
-      <StatusDot status={status} />
+    <span className={cn("inline-flex items-center gap-1.5 font-mono text-[11px]", status === "idle" ? "text-zinc-400" : "text-zinc-700")}>
+      <span className={cn("h-1.5 w-1.5 rounded-[1px]", dot[status])} />
       {statusLabel[status]}
     </span>
   );
 }
 
-export function Avatar({ account, size = "md" }: { account: Account; size?: "sm" | "md" | "lg" }) {
-  const s = { sm: "h-8 w-8 text-xs", md: "h-11 w-11 text-sm", lg: "h-14 w-14 text-base" }[size];
+export function Initials({ name, className }: { name: string; className?: string }) {
   return (
-    <div className={cn("flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-2 ring-white", account.color, s)}>
-      {account.display.slice(0, 2).toUpperCase()}
-    </div>
+    <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-zinc-100 font-mono text-[10px] font-semibold text-zinc-600 ring-1 ring-zinc-200", className)}>
+      {name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 2).toUpperCase()}
+    </span>
+  );
+}
+
+export function Panel({ title, action, children, className }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn("rounded-[6px] border border-zinc-200 bg-white", className)}>
+      {title && (
+        <header className="flex h-9 items-center justify-between gap-2 border-b border-zinc-200 px-3">
+          <h2 className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{title}</h2>
+          {action}
+        </header>
+      )}
+      {children}
+    </section>
   );
 }
 
 export function PageHeader({ title, desc, action }: { title: string; desc: string; action?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        <p className="mt-1 text-sm text-slate-500">{desc}</p>
+        <h1 className="text-[18px] font-semibold tracking-tight text-zinc-900">{title}</h1>
+        <p className="mt-0.5 text-zinc-500">{desc}</p>
       </div>
       {action}
     </div>
   );
 }
+
+export const inputCls =
+  "h-7 rounded-[5px] border border-zinc-300 bg-white px-2 text-[12px] text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-zinc-900";

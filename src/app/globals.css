@@ -3,9 +3,23 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-brand: #e2231a;
+  --color-brand-dark: #c01c14;
+  --color-brand-soft: #fdeceb;
 }
 
 body {
-  background: #f8fafc;
-  color: #1e293b;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 13px;
+}
+
+::selection {
+  background: #fdeceb;
+  color: #c01c14;
+}
+
+.stripes {
+  background-color: #fafafa;
+  background-image: repeating-linear-gradient(135deg, #f0f0f1 0 1px, transparent 1px 8px);
 }

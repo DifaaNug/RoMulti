@@ -1,44 +1,34 @@
-import { Globe, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useState } from "react";
-import { Button } from "./ui";
+import { Button, Kbd, cn, inputCls } from "./ui";
 
 export function AddAccountModal({ onClose, onAdd }: { onClose: () => void; onAdd: (display: string, username: string) => void }) {
   const [username, setUsername] = useState("");
   const [display, setDisplay] = useState("");
+  const submit = () => username.trim() && onAdd(display.trim() || username.trim(), username.trim());
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Tambah akun Roblox</h2>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Tutup">
-            <X size={18} />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-900/10 pt-[15vh]" onClick={onClose}>
+      <div className="w-full max-w-sm rounded-[8px] border border-zinc-300 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)]" onClick={(e) => e.stopPropagation()}>
+        <div className="flex h-10 items-center justify-between border-b border-zinc-200 px-4">
+          <h2 className="font-semibold text-zinc-900">Tambah akun</h2>
+          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-900" aria-label="Tutup"><X size={15} /></button>
         </div>
-        <Button variant="secondary" className="w-full py-3">
-          <Globe size={16} /> Login lewat jendela Roblox (disarankan)
-        </Button>
-        <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-          <span className="h-px flex-1 bg-slate-200" /> atau isi manual <span className="h-px flex-1 bg-slate-200" />
-        </div>
-        <div className="space-y-3">
+        <div className="space-y-3 p-4">
+          <Button className="h-8 w-full">Login lewat jendela Roblox</Button>
+          <p className="text-center text-[11px] text-zinc-400">atau isi manual</p>
           {[
-            { label: "Username", value: username, set: setUsername, ph: "contoh: difa_alt04" },
-            { label: "Nama tampilan", value: display, set: setDisplay, ph: "contoh: Alt Farm 4" },
+            { label: "Username", value: username, set: setUsername, ph: "difa_alt04" },
+            { label: "Nama tampilan", value: display, set: setDisplay, ph: "Alt Farm 4" },
           ].map((f) => (
             <label key={f.label} className="block">
-              <span className="mb-1 block text-sm font-medium text-slate-700">{f.label}</span>
-              <input
-                value={f.value}
-                onChange={(e) => f.set(e.target.value)}
-                placeholder={f.ph}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
-              />
+              <span className="mb-1 block text-[12px] text-zinc-600">{f.label}</span>
+              <input value={f.value} onChange={(e) => f.set(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} placeholder={f.ph} className={cn(inputCls, "h-8 w-full")} />
             </label>
           ))}
         </div>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>Batal</Button>
-          <Button disabled={!username.trim()} onClick={() => onAdd(display.trim() || username.trim(), username.trim())}>Simpan</Button>
+        <div className="flex items-center justify-between border-t border-zinc-200 px-4 py-2.5">
+          <span className="text-[11px] text-zinc-400"><Kbd>Esc</Kbd> tutup</span>
+          <Button variant="primary" disabled={!username.trim()} onClick={submit}>Simpan <Kbd>↵</Kbd></Button>
         </div>
       </div>
     </div>
